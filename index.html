@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MON – Money Tracker</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header id="app-header">
+    <div class="header-row">
+      <h1>💰 MON</h1>
+      <button id="lock-btn" class="btn-lock" aria-label="Toggle lock">🔒</button>
+    </div>
+    <p class="subtitle">Balance · Income · Expenses · What's left to spend</p>
+  </header>
+
+  <!-- ===== UNLOCK MODAL ===== -->
+  <div id="unlock-modal" class="modal hidden">
+    <div class="modal-content">
+      <h2>🔐 Unlock</h2>
+      <form id="unlock-form">
+        <div class="form-group">
+          <label for="unlock-password">Password</label>
+          <input type="password" id="unlock-password" placeholder="Enter password" required />
+        </div>
+        <p id="unlock-error" class="unlock-error hidden">Incorrect password</p>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="cancel-unlock-btn">Cancel</button>
+          <button type="submit" class="btn-primary">Unlock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MONTH TABS ===== -->
+  <nav id="month-tabs">
+    <div id="month-tabs-list"></div>
+    <button id="add-month-btn" class="btn-add-month" aria-label="Add new month">+ New Month</button>
+  </nav>
+
+  <!-- ===== BALANCE OVERVIEW ===== -->
+  <section id="balance-overview">
+    <div class="balance-card balance-rollover">
+      <span class="balance-label">Starting Balance</span>
+      <span class="balance-amount editable-balance" id="rollover-amount" tabindex="0" title="Click to edit">£0.00</span>
+      <input type="number" class="balance-edit-input hidden" id="rollover-input" step="0.01" />
+    </div>
+    <div class="balance-card balance-income">
+      <span class="balance-label">Income</span>
+      <span class="balance-amount" id="income-amount">£0.00</span>
+    </div>
+    <div class="balance-card balance-outgoing">
+      <span class="balance-label">Spent</span>
+      <span class="balance-amount" id="spent-amount">£0.00</span>
+    </div>
+    <div class="balance-card balance-total">
+      <span class="balance-label">Balance</span>
+      <span class="balance-amount" id="balance-amount">£0.00</span>
+    </div>
+    <div class="balance-card balance-pending">
+      <span class="balance-label">Still to go out</span>
+      <span class="balance-amount" id="pending-amount">£0.00</span>
+    </div>
+    <div class="balance-card balance-spendable">
+      <span class="balance-label">Left to spend</span>
+      <span class="balance-amount" id="spendable-amount">£0.00</span>
+    </div>
+  </section>
+
+  <!-- ===== CONTENT TABS ===== -->
+  <nav id="content-tabs">
+    <button class="tab active" data-tab="transactions">Transactions</button>
+    <button class="tab" data-tab="regular-payments">Regular Payments</button>
+    <button class="tab" data-tab="loans">Loans</button>
+  </nav>
+
+  <!-- ===== TRANSACTIONS TAB ===== -->
+  <section id="tab-transactions" class="tab-content active">
+    <div class="card">
+      <h2>Add Transaction</h2>
+      <div id="quick-add-section" class="quick-add-section hidden">
+        <label class="quick-add-label">Quick add from regular payments</label>
+        <div class="quick-add-row">
+          <select id="quick-add-select">
+            <option value="">— Select a regular payment —</option>
+          </select>
+          <button type="button" id="quick-add-btn" class="btn-primary btn-small">Add</button>
+        </div>
+      </div>
+      <form id="transaction-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tx-description">Description</label>
+            <input type="text" id="tx-description" placeholder="e.g. Tesco shop, Salary" required />
+          </div>
+          <div class="form-group form-group--small">
+            <label for="tx-amount">Amount (£)</label>
+            <input type="number" id="tx-amount" step="0.01" min="0.01" placeholder="0.00" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tx-type">Type</label>
+            <select id="tx-type" required>
+              <option value="income">Income</option>
+              <option value="expense" selected>Expense</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="tx-frequency">Frequency</label>
+            <select id="tx-frequency">
+              <option value="one-off" selected>One-off</option>
+              <option value="regular">Regular (monthly)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="tx-date">Date</label>
+            <input type="date" id="tx-date" required />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary">Add</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>History</h2>
+      <div id="transactions-container">
+        <p class="empty-state">No transactions yet.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== REGULAR PAYMENTS TAB ===== -->
+  <section id="tab-regular-payments" class="tab-content">
+    <div class="card">
+      <h2>Add Regular Payment</h2>
+      <p class="helper-text">Known monthly outgoings (bills, subscriptions, etc). Used to calculate what's still to go out and what you have left to spend.</p>
+      <form id="regular-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="rp-name">Name</label>
+            <input type="text" id="rp-name" placeholder="e.g. Rent, Netflix, Council Tax" required />
+          </div>
+          <div class="form-group form-group--small">
+            <label for="rp-amount">Amount (£)</label>
+            <input type="number" id="rp-amount" step="0.01" min="0.01" placeholder="0.00" required />
+          </div>
+          <div class="form-group form-group--small">
+            <label for="rp-day">Day of month</label>
+            <input type="number" id="rp-day" min="1" max="31" placeholder="1" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group form-group--checkbox">
+            <label>
+              <input type="checkbox" id="rp-manual" />
+              Manual payment (not on Direct Debit)
+            </label>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary">Add Regular Payment</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Monthly Outgoings</h2>
+      <div id="regular-container">
+        <p class="empty-state">No regular payments set up yet.</p>
+      </div>
+      <div id="regular-summary" class="regular-summary hidden">
+        <div class="summary-row">
+          <span>Total monthly outgoings</span>
+          <span id="rp-total">£0.00</span>
+        </div>
+        <div class="summary-row">
+          <span>Paid so far this month</span>
+          <span id="rp-paid">£0.00</span>
+        </div>
+        <div class="summary-row summary-row--highlight">
+          <span>Still to go out</span>
+          <span id="rp-remaining">£0.00</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== LOANS TAB ===== -->
+  <section id="tab-loans" class="tab-content">
+    <div class="card loan-total-card">
+      <div class="loan-total-row">
+        <span class="loan-total-label">Total Outstanding</span>
+        <span class="loan-total-amount" id="loans-total-outstanding">£0.00</span>
+      </div>
+      <div class="loan-total-row">
+        <span class="loan-total-label">Total Paid So Far</span>
+        <span class="loan-total-paid" id="loans-total-paid">£0.00</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Add Loan</h2>
+      <form id="loan-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="loan-company">Company / Lender</label>
+            <input type="text" id="loan-company" placeholder="e.g. Klarna, Barclays, HMRC" required />
+          </div>
+          <div class="form-group form-group--small">
+            <label for="loan-total-amount">Total Owed (£)</label>
+            <input type="number" id="loan-total-amount" step="0.01" min="0.01" placeholder="0.00" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="loan-linked-rp">Link to Regular Payment (optional)</label>
+            <select id="loan-linked-rp">
+              <option value="">— None —</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary">Add Loan</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Your Loans</h2>
+      <div id="loans-container">
+        <p class="empty-state">No loans added yet.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== NEW MONTH MODAL ===== -->
+  <div id="new-month-modal" class="modal hidden">
+    <div class="modal-content">
+      <h2>Add New Month</h2>
+      <p class="helper-text" id="modal-rollover-info"></p>
+      <form id="new-month-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="new-month-select">Month</label>
+            <select id="new-month-select" required></select>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="cancel-month-btn">Cancel</button>
+          <button type="submit" class="btn-primary">Create Month</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
